@@ -14,6 +14,15 @@
         .tab-content { display: none; min-height: 80vh; }
         .tab-content.active { display: block; animation: fadeIn 0.4s ease-out; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        /* Custom Select Styling */
+        .status-select {
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 0.5rem center;
+            background-size: 1em;
+        }
     </style>
 </head>
 <body class="bg-slate-50 text-slate-900">
@@ -83,8 +92,17 @@
                     <span class="font-bold">Cardiologist</span>
                 </div>
             </div>
+        </section>
 
-            <div id="doctor-list" class="mt-12 grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- SECTION: SPECIALIST LIST PAGE -->
+        <section id="specialist-view" class="tab-content py-10">
+            <button onclick="showTab('home')" class="mb-6 text-teal-600 font-bold flex items-center gap-2">
+                <i class="fas fa-arrow-left"></i> Back to Categories
+            </button>
+            <h2 id="specialist-title" class="text-3xl font-bold mb-2 text-slate-800"></h2>
+            <p class="text-slate-500 mb-8 font-medium"><i class="fas fa-map-marker-alt text-red-500 mr-2"></i>Available Doctors in Maharashtra State</p>
+            
+            <div id="doctor-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 <!-- Doctors will be injected here -->
             </div>
         </section>
@@ -110,7 +128,7 @@
 
         <!-- SECTION: BOOKING DETAILS -->
         <section id="booking-details" class="tab-content max-w-4xl mx-auto py-10">
-            <div class="bg-white rounded-3xl shadow-2xl overflow-hidden flex flex-col md:row border border-slate-100">
+            <div class="bg-white rounded-3xl shadow-2xl overflow-hidden flex flex-col md:flex-row border border-slate-100">
                 <div class="md:w-1/3 bg-slate-900 text-white p-10 flex flex-col items-center justify-center text-center">
                     <img id="sel-doc-img" src="" class="w-32 h-32 rounded-full object-cover border-4 border-teal-500 mb-4">
                     <h3 id="sel-doc-name" class="text-2xl font-bold"></h3>
@@ -197,7 +215,7 @@
                             <th class="p-6 text-xs font-bold uppercase text-slate-400">Place</th>
                             <th class="p-6 text-xs font-bold uppercase text-slate-400">Doctor</th>
                             <th class="p-6 text-xs font-bold uppercase text-slate-400">Schedule</th>
-                            <th class="p-6 text-xs font-bold uppercase text-slate-400">Status</th>
+                            <th class="p-6 text-xs font-bold uppercase text-slate-400">Update Status</th>
                         </tr>
                     </thead>
                     <tbody id="admin-tbody" class="divide-y divide-slate-50">
@@ -210,13 +228,16 @@
     </main>
 
    <script>
-    // DATA: Doctor List for Maharashtra
+    // DATA: Expanded Doctor List for Maharashtra
     const doctors = [
-        { id: 1, name: "Dr. Sameer Gupta", spec: "Dermatologist", img: "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=400" },
-        { id: 2, name: "Dr. Ananya Deshpande", spec: "Cardiologist", img: "https://images.unsplash.com/photo-1594824476967-48c8b964273f?w=400" },
-        { id: 3, name: "Dr. Rahul Kulkarni", spec: "Orthologist", img: "https://images.unsplash.com/photo-1537368910025-700350fe46c7?w=400" },
-        { id: 4, name: "Dr. Sneha Patil", spec: "ENT Doctor", img: "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=400" },
-        { id: 5, name: "Dr. Vikram Mehra", spec: "Neurologist", img: "https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=400" }
+        { id: 1, name: "Dr. Sameer Gupta", spec: "Dermatologist", city: "Mumbai", img: "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=400" },
+        { id: 2, name: "Dr. Ananya Deshpande", spec: "Cardiologist", city: "Pune", img: "https://images.unsplash.com/photo-1594824476967-48c8b964273f?w=400" },
+        { id: 3, name: "Dr. Rahul Kulkarni", spec: "Orthologist", city: "Nagpur", img: "https://images.unsplash.com/photo-1537368910025-700350fe46c7?w=400" },
+        { id: 4, name: "Dr. Sneha Patil", spec: "ENT Doctor", city: "Nashik", img: "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=400" },
+        { id: 5, name: "Dr. Vikram Mehra", spec: "Neurologist", city: "Mumbai", img: "https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=400" },
+        { id: 6, name: "Dr. Priya Shinde", spec: "Neurologist", city: "Pune", img: "https://images.unsplash.com/photo-1527613426441-4da17471b66d?w=400" },
+        { id: 7, name: "Dr. Amit Verma", spec: "Dermatologist", city: "Thane", img: "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=400" },
+        { id: 8, name: "Dr. Ravi Jadhav", spec: "ENT Doctor", city: "Aurangabad", img: "https://images.unsplash.com/photo-1537368910025-700350fe46c7?w=400" }
     ];
 
     // Switch Tabs
@@ -226,23 +247,31 @@
         window.scrollTo(0,0);
     }
 
-    // Filter Doctors
+    // Filter and Show Doctors (Requirement #1)
     function filterDoctors(category) {
         const list = document.getElementById('doctor-list');
+        const title = document.getElementById('specialist-title');
+        
         list.innerHTML = "";
+        title.innerText = `Top ${category}s in Maharashtra`;
+        
         const filtered = doctors.filter(d => d.spec === category);
 
-        filtered.forEach(doc => {
-            list.innerHTML += `
-                <div class="bg-white p-6 rounded-3xl border flex items-center gap-6">
-                    <img src="${doc.img}" class="w-24 h-24 rounded-2xl object-cover">
-                    <div class="flex-1">
+        if(filtered.length === 0) {
+            list.innerHTML = `<p class="col-span-full text-center py-10 text-slate-400">No doctors currently listed for this category.</p>`;
+        } else {
+            filtered.forEach(doc => {
+                list.innerHTML += `
+                    <div class="bg-white p-6 rounded-3xl border border-slate-100 hover:shadow-xl transition-all">
+                        <img src="${doc.img}" class="w-full h-48 rounded-2xl object-cover mb-4">
                         <h4 class="text-xl font-bold">${doc.name}</h4>
-                        <p class="text-teal-600">${doc.spec}</p>
-                    </div>
-                    <button onclick="openBooking(${doc.id})" class="bg-slate-900 text-white px-5 py-2 rounded-xl">Book</button>
-                </div>`;
-        });
+                        <p class="text-teal-600 font-medium mb-1">${doc.spec}</p>
+                        <p class="text-slate-400 text-sm mb-4"><i class="fas fa-map-marker-alt mr-1"></i> ${doc.city}, Maharashtra</p>
+                        <button onclick="openBooking(${doc.id})" class="w-full bg-slate-900 text-white py-3 rounded-xl hover:bg-teal-600 transition">Book Appointment</button>
+                    </div>`;
+            });
+        }
+        showTab('specialist-view');
     }
 
     // Open Booking
@@ -254,10 +283,9 @@
         showTab('booking-details');
     }
 
-    // ✅ SAVE TO FIREBASE
+    // SAVE TO FIREBASE
     async function submitBooking(e) {
         e.preventDefault();
-
         const { collection, addDoc } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
 
         const newBooking = {
@@ -267,13 +295,12 @@
             date: document.getElementById('p-date').value,
             time: document.getElementById('p-time').value,
             doctor: document.getElementById('sel-doc-name').innerText,
+            status: "Pending", // Default status
             createdAt: new Date()
         };
 
         try {
             await addDoc(collection(window.db, "appointments"), newBooking);
-            console.log("✅ Saved to Firebase");
-
             document.getElementById('appointmentForm').reset();
             showTab('success');
         } catch (error) {
@@ -281,10 +308,9 @@
         }
     }
 
-    // ✅ ADMIN CHECK + LOAD DATA
+    // ADMIN LOGIN
     function checkAdmin() {
         const pin = document.getElementById('admin-pin').value;
-
         if (pin === "1234") {
             showTab('admin-panel');
             loadBookings();
@@ -293,39 +319,61 @@
         }
     }
 
-    // ✅ LOAD BOOKINGS FROM FIREBASE
+    // LOAD BOOKINGS WITH DROPDOWN (Requirement #2)
     async function loadBookings() {
         const { collection, getDocs } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
-
         const tbody = document.getElementById('admin-tbody');
-        tbody.innerHTML = "Loading...";
+        tbody.innerHTML = "<tr><td colspan='5' class='p-10 text-center text-slate-400'>Loading appointments...</td></tr>";
 
         try {
             const querySnapshot = await getDocs(collection(window.db, "appointments"));
-
             let rows = "";
 
-            querySnapshot.forEach((doc) => {
-                const b = doc.data();
-
+            querySnapshot.forEach((docSnap) => {
+                const b = docSnap.data();
+                const docId = docSnap.id;
+                
                 rows += `
                 <tr>
                     <td class="p-6">
-                        <div class="font-bold">${b.patientName}</div>
-                        <div class="text-sm">${b.phone}</div>
+                        <div class="font-bold text-slate-800">${b.patientName}</div>
+                        <div class="text-sm text-slate-500">${b.phone}</div>
                     </td>
-                    <td class="p-6">${b.place}</td>
-                    <td class="p-6">${b.doctor}</td>
-                    <td class="p-6">${b.date} - ${b.time}</td>
-                    <td class="p-6">New</td>
+                    <td class="p-6 font-medium text-slate-600">${b.place}</td>
+                    <td class="p-6">
+                         <span class="bg-teal-50 text-teal-700 px-3 py-1 rounded-lg text-sm font-bold">${b.doctor}</span>
+                    </td>
+                    <td class="p-6">
+                        <div class="text-slate-700 font-bold">${b.date}</div>
+                        <div class="text-xs text-slate-400 uppercase">${b.time}</div>
+                    </td>
+                    <td class="p-6">
+                        <select onchange="updateBookingStatus('${docId}', this.value)" 
+                                class="status-select w-full bg-slate-100 border-none px-3 py-2 rounded-lg font-bold text-sm cursor-pointer focus:ring-2 focus:ring-teal-500">
+                            <option value="Pending" ${b.status === 'Pending' ? 'selected' : ''} class="text-orange-500">Pending</option>
+                            <option value="Confirmed" ${b.status === 'Confirmed' ? 'selected' : ''} class="text-green-600">Confirmed</option>
+                        </select>
+                    </td>
                 </tr>`;
             });
 
-            tbody.innerHTML = rows || `<tr><td colspan="5">No bookings found</td></tr>`;
-
+            tbody.innerHTML = rows || `<tr><td colspan="5" class="p-10 text-center">No bookings found</td></tr>`;
         } catch (error) {
             console.error("❌ Load error:", error);
-            tbody.innerHTML = "Error loading data";
+            tbody.innerHTML = "<tr><td colspan='5' class='p-10 text-center text-red-500'>Error loading data</td></tr>";
+        }
+    }
+
+    // UPDATE STATUS IN FIREBASE
+    async function updateBookingStatus(docId, newStatus) {
+        const { doc, updateDoc } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
+        try {
+            const docRef = doc(window.db, "appointments", docId);
+            await updateDoc(docRef, { status: newStatus });
+            alert("Status updated to " + newStatus);
+        } catch (error) {
+            console.error("Update error:", error);
+            alert("Failed to update status.");
         }
     }
 </script>
